@@ -1,11 +1,10 @@
 """Prüft, ob ein Rechner für den AI Accelerator von Grünhage AI bereit ist.
 
 Das Script ändert nichts am Rechner. Es legt nur einen temporären Ordner an und löscht ihn
-wieder. Am Ende schreibt es pruefbericht.txt und öffnet einen E-Mail-Entwurf an
-Grünhage AI. Es braucht nur Python 3, keine weiteren Pakete.
+wieder. Am Ende zeigt es den Prüfbericht und schreibt ihn in pruefbericht.txt. Die Person
+schickt ihn per E-Mail an Grünhage AI. Es braucht nur Python 3, keine weiteren Pakete.
 
 Aufruf: python3 pruefung.py   (Windows: py pruefung.py)
-        python3 pruefung.py --ohne-mail   öffnet keinen E-Mail-Entwurf
 """
 
 import os
@@ -17,9 +16,7 @@ import subprocess
 import sys
 import tempfile
 import urllib.error
-import urllib.parse
 import urllib.request
-import webbrowser
 
 MAIL_AN = "onboarding@gruenhage.ai"
 REPO = "https://github.com/gruenhage-ai/ai-accelerator"
@@ -71,11 +68,9 @@ class Bericht:
     def offen(self):
         return [z for z in self.zeilen if z[1] and z[2] == FEHLT]
 
-    def text(self, nur_auffaelliges=False):
+    def text(self):
         out, abschnitt_vorher = [], None
         for abschnitt, pflicht, status, name, detail in self.zeilen:
-            if nur_auffaelliges and status == OK:
-                continue
             if abschnitt != abschnitt_vorher:
                 out.append("")
                 out.append(abschnitt)
@@ -263,16 +258,7 @@ def main():
         f.write(voll)
     print(voll)
 
-    if "--ohne-mail" in sys.argv:
-        return
-    kurz = (fazit + "\n\nAuffällige Punkte:" + (b.text(nur_auffaelliges=True) or "\n  keine")
-            + "\n\nDer vollständige Bericht liegt in pruefbericht.txt.\n")
-    mailto = "mailto:{}?subject={}&body={}".format(
-        MAIL_AN, urllib.parse.quote("Prüfbericht AI Accelerator"), urllib.parse.quote(kurz))
-    if webbrowser.open(mailto):
-        print("Ein E-Mail-Entwurf an {} ist geöffnet. Bitte abschicken.".format(MAIL_AN))
-    else:
-        print("Bitte schick den Bericht oben an {}.".format(MAIL_AN))
+    print("Bitte schick diesen Bericht per E-Mail an {}.".format(MAIL_AN))
 
 
 if __name__ == "__main__":
